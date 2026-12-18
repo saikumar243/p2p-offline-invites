@@ -72,7 +72,7 @@ What the mailbox still sees, and what is **not** protected, is in [docs/threat-m
 ## Roadmap
 
 - [x] Stage 1: offline invitations, expiry, replay rejection
-- [ ] Stage 2: device certificates, revocation log, backup and recovery (Shamir), key rotation
+- [x] Stage 2: device certificates, revocation log, backup and recovery (Shamir), key rotation
 - [ ] Optional: network mailbox server, second-channel confirmation code
 
 ## License
