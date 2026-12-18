@@ -36,3 +36,20 @@ flowchart TD
     B -- no --> R6[wrong_invitee]
     B -- yes --> OK[mark used, persist, issue receipt]
 ```
+
+---
+
+# Stage 2 flows
+
+See [device-recovery.md](device-recovery.md) for the lost-device and root-compromise sequences.
+
+```mermaid
+flowchart TD
+    L[log copies from store] --> V{each chain verifies?}
+    V -- no --> D[discard]
+    V -- yes --> F{chains diverge?}
+    F -- no --> L2[use the longest]
+    F -- yes --> R{one has a rotate at the fork point?}
+    R -- yes --> W[rotation chain wins]
+    R -- no --> E[fork error: do not guess]
+```

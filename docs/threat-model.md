@@ -36,3 +36,33 @@
 - **Compromised devices or lost keys** (Stage 2: device certificates, revocation, recovery).
 - **Inviter clock manipulation** (an attacker who controls Alice's clock controls expiry).
 - **Traffic analysis** beyond the above; no mixing, no padding in this stage.
+
+---
+
+# Stage 2 additions: devices, revocation, recovery
+
+## New adversaries
+| ID | Adversary | Capabilities |
+|---|---|---|
+| A6 | Device thief | Holds one device key |
+| A7 | Root thief | Holds the root key (not the next-root key) |
+| A8 | Malicious log store | Serves stale, truncated or forked logs; withholds entries |
+| A9 | Share holder(s) | Holds fewer than k shares, or colludes below the threshold |
+
+## Protections
+| Goal | Mechanism |
+|---|---|
+| A stolen device cannot manage the account | only the root key can enroll/revoke |
+| A lost device stops being accepted | signed `revoke`, plus certificate expiry |
+| Root compromise is recoverable | pre-committed next root, `rotate` with `keep[]` |
+| Thief cannot win by writing more history | `resolve()` prefers a valid rotation over any longer chain |
+| Log tampering, reordering, gaps | hash chain, `seq`, signatures, monotonic `ts` |
+| Rollback after a peer saw a revocation | `known_head` check |
+| Backup does not expose the key to a few holders | Shamir k-of-n; fewer than k shares yield nothing |
+
+## Not protected in Stage 2
+- **Freshness for peers that never saw the revocation.** A malicious store can serve such a peer an older, valid log. Exposure is bounded by certificate lifetime. Closing it needs witnesses or transparency logs.
+- **Both root and next-root keys stolen**, or k custodians colluding. The account identity is then lost; there is no higher authority.
+- **Race between owner and thief at the moment of compromise.** Rotation wins forks, but peers that only see the thief's chain stay on it until they see the rotation.
+- **Device-side security** (how device keys are stored), and **how custodians authenticate the owner** when releasing shares, are out of scope.
+- **Metadata:** the log is public to whoever can fetch it (device IDs, labels, timestamps). Do not put personal data in labels.
